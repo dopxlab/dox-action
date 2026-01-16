@@ -1,0 +1,68 @@
+name: "DOX Setup Action"
+description: "Install DOX CLI and optionally clone a custom config repository"
+author: "dopexlab"
+
+inputs:
+  dox_dir:
+    description: "Base DOX installation directory"
+    required: false
+    default: "$HOME/.dox"
+
+  dox_user_bin:
+    description: "Directory for DOX binaries (typically DOX_DIR/bin)"
+    required: false
+    default: "$HOME/.dox/bin"
+
+  dox_custom_dir:
+    description: "DOX customization directory"
+    required: false
+    default: "$HOME/.dox/customize"
+
+  dox_resources_dir:
+    description: "DOX resources cache directory"
+    required: false
+    default: "$HOME/dox_resources"
+
+  config_repo:
+    description: "Custom config repository URL (optional, e.g., https://github.com/user/repo.git)"
+    required: false
+    default: ""
+
+  gitops_pat:
+    description: "PAT token for private config repo (optional)"
+    required: false
+    default: "${{ github.token }}"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install DOX CLI
+      shell: bash
+      run: |
+        echo "DOX_DIR=${{ inputs.dox_dir }}" >> $GITHUB_ENV
+        echo "DOX_USER_BIN=${{ inputs.dox_user_bin }}" >> $GITHUB_ENV
+        echo "DOX_CUSTOM_DIR=${{ inputs.dox_custom_dir }}" >> $GITHUB_ENV
+        echo "DOX_RESOURCES_DIR=${{ inputs.dox_resources_dir }}" >> $GITHUB_ENV
+        echo "PATH=${{ inputs.dox_user_bin }}:$PATH" >> $GITHUB_ENV
+        
+        mkdir -p "${{ inputs.dox_user_bin }}"
+        mkdir -p "${{ inputs.dox_custom_dir }}"
+        mkdir -p "${{ inputs.dox_resources_dir }}"
+        
+        if ! command -v dox >/dev/null 2>&1; then
+          echo "📥 Installing dox CLI..."
+          curl -s -L -o install.sh https://github.com/dopxlab/dox-cli/releases/latest/download/install.sh
+          bash install.sh
+        fi
+
+    - name: Clone Custom Config
+      if: ${{ inputs.config_repo != '' }}
+      shell: bash
+      run: |
+        rm -rf "${{ inputs.dox_custom_dir }}"
+        git clone "${{ inputs.config_repo }}" "${{ inputs.dox_custom_dir }}"
+        ls -l "${{ inputs.dox_custom_dir }}"
+      env:
+        GIT_ASKPASS: echo
+        GIT_USERNAME: x-access-token
+        GIT_PASSWORD: ${{ inputs.gitops_pat }}

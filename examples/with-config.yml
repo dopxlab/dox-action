@@ -1,0 +1,6 @@
+steps:
+  - uses: dopexlab/dox-action@v1
+    with:
+      config_repo: "dopexlab/dox-devops-base"
+
+  - run: dox maven build

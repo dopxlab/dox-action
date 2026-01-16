@@ -1,0 +1,8 @@
+steps:
+  - uses: dopexlab/dox-action@v1
+    with:
+      dox_user_bin: "$GITHUB_WORKSPACE/doxbin"
+      dox_custom_dir: "$GITHUB_WORKSPACE//dox_customize"
+      config_repo: "dopexlab/dox-devops-base"
+
+  - run: dox docker build push

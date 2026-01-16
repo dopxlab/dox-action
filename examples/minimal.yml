@@ -1,0 +1,4 @@
+steps:
+  - uses: dopexlab/dox-action@v1
+
+  - run: dox version
